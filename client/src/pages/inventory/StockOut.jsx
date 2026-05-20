@@ -1,0 +1,96 @@
+import { useState, useEffect } from 'react';
+import api from '../../services/api';
+import { PageHeader, Card, Button, Modal, Input, Select, LoadingSpinner } from '../../components/ui';
+import { TrendingDown, Minus, Package, Search } from 'lucide-react';
+import toast from 'react-hot-toast';
+
+export default function StockOut() {
+  const [products, setProducts] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [showModal, setShowModal] = useState(false);
+  const [search, setSearch] = useState('');
+  const [form, setForm] = useState({ product_id: '', qty_out: '', type: 'damaged', reference: '', notes: '', date: new Date().toISOString().split('T')[0] });
+
+  useEffect(() => { api.get('/products?limit=500').then(r => { setProducts(r.data.data || r.data); setLoading(false); }).catch(() => setLoading(false)); }, []);
+
+  const reasons = [
+    { value: 'damaged', label: 'Damage' },
+    { value: 'internal_use', label: 'Internal Use' },
+    { value: 'free_sample', label: 'Free Sample' },
+    { value: 'theft', label: 'Theft / Loss' },
+    { value: 'transfer_out', label: 'Transfer Out' },
+    { value: 'adjustment', label: 'Adjustment Decrease' },
+  ];
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    const prod = products.find(p => p.id === parseInt(form.product_id));
+    if (prod && parseInt(form.qty_out) > prod.stock_qty) return toast.error('Insufficient stock');
+    try {
+      await api.post('/stock-movements', { ...form, qty_out: parseInt(form.qty_out), qty_in: 0 });
+      toast.success('Stock removed successfully');
+      setShowModal(false);
+      const r = await api.get('/products?limit=500');
+      setProducts(r.data.data || r.data);
+    } catch (e) { toast.error(e.response?.data?.message || 'Failed'); }
+  };
+
+  const filtered = products.filter(p => p.stock_qty > 0 && (p.name?.toLowerCase().includes(search.toLowerCase()) || p.sku?.toLowerCase().includes(search.toLowerCase())));
+
+  if (loading) return <LoadingSpinner size="lg" />;
+
+  return (
+    <div className="space-y-6 animate-fadeIn">
+      <PageHeader title="Stock Out" subtitle="Remove stock from inventory">
+        <Button icon={Minus} variant="danger" onClick={() => setShowModal(true)}>Remove Stock</Button>
+      </PageHeader>
+
+      <Card>
+        <div className="relative max-w-md mb-4">
+          <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-dark-400" />
+          <input type="text" placeholder="Search products..." value={search} onChange={e => setSearch(e.target.value)}
+            className="w-full pl-9 pr-4 py-2 rounded-xl text-sm border border-dark-300 dark:border-dark-600 bg-transparent focus:border-primary-500 outline-none dark:text-white" />
+        </div>
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+          {filtered.slice(0, 20).map(p => (
+            <div key={p.id} onClick={() => { setForm(f => ({ ...f, product_id: p.id })); setShowModal(true); }}
+              className="p-4 rounded-2xl border border-dark-200 dark:border-dark-700 hover:border-rose-400 dark:hover:border-rose-500 cursor-pointer transition-all hover:shadow-lg group bg-white dark:bg-dark-800">
+              <div className="flex items-center gap-3 mb-3">
+                <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-rose-500 to-rose-700 flex items-center justify-center group-hover:scale-110 transition-transform">
+                  <Package size={20} className="text-white" />
+                </div>
+                <div className="flex-1 min-w-0">
+                  <p className="font-semibold text-sm dark:text-white truncate">{p.name}</p>
+                  <p className="text-xs text-dark-400">{p.sku || 'No SKU'}</p>
+                </div>
+              </div>
+              <div className="flex justify-between text-sm">
+                <span className="text-dark-400">Available</span>
+                <span className="font-bold text-dark-700 dark:text-dark-200">{p.stock_qty}</span>
+              </div>
+            </div>
+          ))}
+        </div>
+      </Card>
+
+      <Modal isOpen={showModal} onClose={() => setShowModal(false)} title="Remove Stock (Stock Out)" size="md"
+        footer={<><Button variant="secondary" onClick={() => setShowModal(false)}>Cancel</Button><Button type="submit" form="stockOutForm" variant="danger" icon={TrendingDown}>Remove Stock</Button></>}>
+        <form id="stockOutForm" onSubmit={handleSubmit} className="space-y-4">
+          <div>
+            <label className="block text-sm font-medium text-dark-700 dark:text-dark-300 mb-1.5">Product *</label>
+            <select value={form.product_id} onChange={e => setForm(f => ({ ...f, product_id: e.target.value }))} required
+              className="w-full px-3 py-2 rounded-xl text-sm border border-dark-300 dark:border-dark-600 bg-white dark:bg-dark-700 dark:text-white outline-none">
+              <option value="">Select Product</option>
+              {products.map(p => <option key={p.id} value={p.id}>{p.name} (Stock: {p.stock_qty})</option>)}
+            </select>
+          </div>
+          <Input label="Quantity *" type="number" min="1" value={form.qty_out} onChange={e => setForm(f => ({ ...f, qty_out: e.target.value }))} required />
+          <Select label="Reason" value={form.type} onChange={e => setForm(f => ({ ...f, type: e.target.value }))} options={reasons} />
+          <Input label="Reference No" value={form.reference} onChange={e => setForm(f => ({ ...f, reference: e.target.value }))} />
+          <Input label="Date" type="date" value={form.date} onChange={e => setForm(f => ({ ...f, date: e.target.value }))} />
+          <Input label="Notes" value={form.notes} onChange={e => setForm(f => ({ ...f, notes: e.target.value }))} />
+        </form>
+      </Modal>
+    </div>
+  );
+}
