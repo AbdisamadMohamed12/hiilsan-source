@@ -1,85 +1,85 @@
 {
-  "hash": "bb6d8ab4",
-  "configHash": "5f687ad0",
-  "lockfileHash": "bc72e230",
-  "browserHash": "4acb2cd2",
+  "hash": "c711b74b",
+  "configHash": "a73a7a5f",
+  "lockfileHash": "61427990",
+  "browserHash": "61f05452",
   "optimized": {
     "axios": {
-      "src": "../../../../hiilsan inventory ms/client/node_modules/axios/index.js",
+      "src": "../../node_modules/axios/index.js",
       "file": "axios.js",
-      "fileHash": "0df31e91",
+      "fileHash": "385bd4eb",
       "needsInterop": false
     },
     "jspdf-autotable": {
-      "src": "../../../../hiilsan inventory ms/client/node_modules/jspdf-autotable/dist/jspdf.plugin.autotable.mjs",
+      "src": "../../node_modules/jspdf-autotable/dist/jspdf.plugin.autotable.mjs",
       "file": "jspdf-autotable.js",
-      "fileHash": "955c7288",
+      "fileHash": "16f6c606",
       "needsInterop": false
     },
     "jspdf": {
-      "src": "../../../../hiilsan inventory ms/client/node_modules/jspdf/dist/jspdf.es.min.js",
+      "src": "../../node_modules/jspdf/dist/jspdf.es.min.js",
       "file": "jspdf.js",
-      "fileHash": "7ca231bd",
+      "fileHash": "e0585892",
       "needsInterop": false
     },
     "lucide-react": {
-      "src": "../../../../hiilsan inventory ms/client/node_modules/lucide-react/dist/esm/lucide-react.js",
+      "src": "../../node_modules/lucide-react/dist/esm/lucide-react.js",
       "file": "lucide-react.js",
-      "fileHash": "7cff2003",
+      "fileHash": "ef3f658d",
       "needsInterop": false
     },
     "react-dom": {
-      "src": "../../../../hiilsan inventory ms/client/node_modules/react-dom/index.js",
+      "src": "../../node_modules/react-dom/index.js",
       "file": "react-dom.js",
-      "fileHash": "799563c2",
+      "fileHash": "087904a0",
       "needsInterop": true
     },
     "react-dom/client": {
-      "src": "../../../../hiilsan inventory ms/client/node_modules/react-dom/client.js",
+      "src": "../../node_modules/react-dom/client.js",
       "file": "react-dom_client.js",
-      "fileHash": "f8af5f1b",
+      "fileHash": "4f093ff4",
       "needsInterop": true
     },
     "react-hot-toast": {
-      "src": "../../../../hiilsan inventory ms/client/node_modules/react-hot-toast/dist/index.mjs",
+      "src": "../../node_modules/react-hot-toast/dist/index.mjs",
       "file": "react-hot-toast.js",
-      "fileHash": "aa9b568a",
+      "fileHash": "54cf6bb3",
       "needsInterop": false
     },
     "react-router-dom": {
-      "src": "../../../../hiilsan inventory ms/client/node_modules/react-router-dom/dist/index.mjs",
+      "src": "../../node_modules/react-router-dom/dist/index.mjs",
       "file": "react-router-dom.js",
-      "fileHash": "8c21c080",
+      "fileHash": "74a348d9",
       "needsInterop": false
     },
     "react": {
-      "src": "../../../../hiilsan inventory ms/client/node_modules/react/index.js",
+      "src": "../../node_modules/react/index.js",
       "file": "react.js",
-      "fileHash": "daadcb84",
+      "fileHash": "bfa6ab37",
       "needsInterop": true
     },
     "react/jsx-dev-runtime": {
-      "src": "../../../../hiilsan inventory ms/client/node_modules/react/jsx-dev-runtime.js",
+      "src": "../../node_modules/react/jsx-dev-runtime.js",
       "file": "react_jsx-dev-runtime.js",
-      "fileHash": "73d7915e",
+      "fileHash": "90c64468",
       "needsInterop": true
     },
     "react/jsx-runtime": {
-      "src": "../../../../hiilsan inventory ms/client/node_modules/react/jsx-runtime.js",
+      "src": "../../node_modules/react/jsx-runtime.js",
       "file": "react_jsx-runtime.js",
-      "fileHash": "23af9057",
+      "fileHash": "13b57d4e",
       "needsInterop": true
     },
     "xlsx": {
-      "src": "../../../../hiilsan inventory ms/client/node_modules/xlsx/xlsx.mjs",
+      "src": "../../node_modules/xlsx/xlsx.mjs",
       "file": "xlsx.js",
-      "fileHash": "0ac41352",
+      "fileHash": "39725e67",
       "needsInterop": false
     },
     "zustand": {
-      "src": "../../../../hiilsan inventory ms/client/node_modules/zustand/esm/index.mjs",
+      "src": "../../node_modules/zustand/esm/index.mjs",
       "file": "zustand.js",
-      "fileHash": "ff344d6e",
+      "fileHash": "8504d95f",
       "needsInterop": false
     }
   },
@@ -88,20 +88,20 @@
       "file": "chunk-BoAXSpZd.js",
       "isDynamicEntry": false
     },
-    "html2canvas-cClET60v": {
-      "file": "html2canvas-cClET60v.js",
+    "html2canvas-Dq3jESQC": {
+      "file": "html2canvas-Dq3jESQC.js",
       "isDynamicEntry": true
     },
-    "index.es-BqNNrLip": {
-      "file": "index.es-BqNNrLip.js",
+    "index.es-CcU0yK5l": {
+      "file": "index.es-CcU0yK5l.js",
       "isDynamicEntry": true
     },
-    "purify.es-BxAA6rRJ": {
-      "file": "purify.es-BxAA6rRJ.js",
+    "purify.es-CFIgrWjq": {
+      "file": "purify.es-CFIgrWjq.js",
       "isDynamicEntry": true
     },
-    "typeof-CFzZHuBc": {
-      "file": "typeof-CFzZHuBc.js",
+    "typeof-BUrs08F6": {
+      "file": "typeof-BUrs08F6.js",
       "isDynamicEntry": false
     }
   }

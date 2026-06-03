@@ -125,8 +125,12 @@ export default function Suppliers() {
   const handleDelete = async (id) => {
     if (!window.confirm('Delete this supplier?')) return;
     try {
-      await api.delete(`/suppliers/${id}`);
-      toast.success('Supplier deleted');
+      const { data } = await api.delete(`/suppliers/${id}`);
+      if (data?.archived) {
+        toast.success('Supplier archived');
+      } else {
+        toast.success('Supplier deleted');
+      }
       fetchSuppliers();
     } catch (error) {
       toast.error(error.response?.data?.message || 'Delete failed');

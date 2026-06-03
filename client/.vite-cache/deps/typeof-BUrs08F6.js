@@ -1,4 +1,4 @@
-//#region ../../hiilsan inventory ms/client/node_modules/@babel/runtime/helpers/esm/typeof.js
+//#region node_modules/@babel/runtime/helpers/esm/typeof.js
 function _typeof(o) {
 	"@babel/helpers - typeof";
 	return _typeof = "function" == typeof Symbol && "symbol" == typeof Symbol.iterator ? function(o) {
@@ -10,4 +10,4 @@ function _typeof(o) {
 //#endregion
 export { _typeof as t };
 
-//# sourceMappingURL=typeof-CFzZHuBc.js.map
+//# sourceMappingURL=typeof-BUrs08F6.js.map

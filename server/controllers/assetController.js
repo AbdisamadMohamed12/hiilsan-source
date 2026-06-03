@@ -1,4 +1,4 @@
-const { AssetCategory, FixedAsset, OtherIncome, User, sequelize } = require('../models');
+const { AssetCategory, FixedAsset, OtherIncome, OtherPayable, User, sequelize } = require('../models');
 const { Op } = require('sequelize');
 const { recordFinancialImpact } = require('../utils/finance');
 
@@ -166,6 +166,48 @@ exports.updateOtherIncome = async (req, res) => {
 exports.deleteOtherIncome = async (req, res) => {
   try {
     await OtherIncome.destroy({ where: { id: req.params.id } });
+    res.json({ message: 'Deleted' });
+  } catch (e) { res.status(400).json({ message: e.message }); }
+};
+
+// ============ OTHER PAYABLES ============
+exports.getOtherPayables = async (req, res) => {
+  try {
+    const { page = 1, limit = 20, start, end } = req.query;
+    const where = {};
+    if (start && end) where.date = { [Op.between]: [start, end] };
+
+    const { count, rows } = await OtherPayable.findAndCountAll({
+      where,
+      limit: parseInt(limit),
+      offset: (parseInt(page) - 1) * parseInt(limit),
+      include: [{ model: User, as: 'user', attributes: ['id', 'name'] }],
+      order: [['date', 'DESC']],
+    });
+
+    res.json({ data: rows, total: count, pages: Math.ceil(count / limit), page: parseInt(page) });
+  } catch (e) { res.status(500).json({ message: e.message }); }
+};
+
+exports.createOtherPayable = async (req, res) => {
+  try {
+    const payable = await OtherPayable.create({ ...req.body, user_id: req.user.id });
+    res.status(201).json(payable);
+  } catch (e) { res.status(400).json({ message: e.message }); }
+};
+
+exports.updateOtherPayable = async (req, res) => {
+  try {
+    const payable = await OtherPayable.findByPk(req.params.id);
+    if (!payable) return res.status(404).json({ message: 'Not found' });
+    await payable.update(req.body);
+    res.json(payable);
+  } catch (e) { res.status(400).json({ message: e.message }); }
+};
+
+exports.deleteOtherPayable = async (req, res) => {
+  try {
+    await OtherPayable.destroy({ where: { id: req.params.id } });
     res.json({ message: 'Deleted' });
   } catch (e) { res.status(400).json({ message: e.message }); }
 };

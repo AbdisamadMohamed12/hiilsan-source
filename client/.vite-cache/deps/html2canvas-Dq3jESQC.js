@@ -1,5 +1,5 @@
 import { t as __commonJSMin } from "./chunk-BoAXSpZd.js";
-//#region ../../hiilsan inventory ms/client/node_modules/html2canvas/dist/html2canvas.js
+//#region node_modules/html2canvas/dist/html2canvas.js
 var require_html2canvas = /* @__PURE__ */ __commonJSMin(((exports, module) => {
 	/*!
 	* html2canvas 1.4.1 <https://html2canvas.hertzen.com>
@@ -6712,4 +6712,4 @@ var require_html2canvas = /* @__PURE__ */ __commonJSMin(((exports, module) => {
 //#endregion
 export default require_html2canvas();
 
-//# sourceMappingURL=html2canvas-cClET60v.js.map
+//# sourceMappingURL=html2canvas-Dq3jESQC.js.map

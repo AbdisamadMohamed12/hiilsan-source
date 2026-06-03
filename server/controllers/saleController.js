@@ -1,5 +1,5 @@
 const { Op } = require('sequelize');
-const { Sale, SaleItem, Product, Customer, Payment, StockMovement, BankAccount, BankTransaction, CashTransaction, Account, Tax, Setting, sequelize } = require('../models');
+const { Sale, SaleItem, Product, Customer, Payment, StockMovement, BankAccount, BankTransaction, CashTransaction, Account, Tax, Setting, Return, ReturnItem, CreditNote, sequelize } = require('../models');
 const { logAction } = require('../utils/audit');
 const { recordFinancialImpact } = require('../utils/finance');
 
@@ -371,11 +371,16 @@ exports.returnSale = async (req, res) => {
     if (!sale) { await t.rollback(); return res.status(404).json({ message: 'Sale not found' }); }
     if (sale.status === 'returned') { await t.rollback(); return res.status(400).json({ message: 'Sale already returned' }); }
 
+    const returnAction = String(req.body.return_action || 'apply_to_invoice').toLowerCase();
+    const refundMethod = String(req.body.refund_method || 'cash').toLowerCase();
+    const bankAccountId = req.body.bank_account_id ? Number(req.body.bank_account_id) : null;
+
     const requestedItems = Array.isArray(req.body.items) && req.body.items.length
       ? req.body.items
       : sale.items.map(item => ({ sale_item_id: item.id, product_id: item.product_id, qty: item.qty }));
 
     let returnTotal = 0;
+    const returnedItems = [];
     for (const requestItem of requestedItems) {
       const saleItem = sale.items.find(item =>
         Number(item.id) === Number(requestItem.sale_item_id || requestItem.id) ||
@@ -411,6 +416,17 @@ exports.returnSale = async (req, res) => {
         qty: lineQty - returnQty,
         total: Math.max(0, roundMoney(lineTotal - lineReduction)),
       }, { transaction: t });
+
+      returnedItems.push({
+        sale_item_id: saleItem.id,
+        product_id: saleItem.product_id,
+        product_name: saleItem.product_name,
+        qty: returnQty,
+        price: saleItem.price,
+        discount: saleItem.discount || 0,
+        tax: saleItem.tax || 0,
+        total: lineReduction,
+      });
     }
 
     const oldDue = toNumber(sale.due);
@@ -427,6 +443,28 @@ exports.returnSale = async (req, res) => {
     const newPaid = Math.min(oldPaid, newTotal);
     const newDue = Math.max(0, roundMoney(newTotal - newPaid));
     const arReduction = Math.max(0, roundMoney(oldDue - newDue));
+    const refundAmount = returnAction === 'refund' ? Math.max(0, roundMoney(returnTotal)) : 0;
+
+    const refundReference = returnAction === 'refund'
+      ? `REFUND-${sale.invoice_no}`
+      : sale.invoice_no;
+
+    if (returnAction === 'refund' && refundMethod === 'bank' && !bankAccountId) {
+      await t.rollback();
+      return res.status(400).json({ message: 'Bank account is required for refund via bank' });
+    }
+
+    if (refundAmount > 0 && returnAction === 'refund') {
+      await recordFinancialImpact({
+        method: refundMethod === 'bank' ? 'bank' : 'cash',
+        amount: refundAmount,
+        bank_account_id: refundMethod === 'bank' ? bankAccountId : null,
+        description: `Refund for sales return ${sale.invoice_no}`,
+        reference: refundReference,
+        user_id: req.user.id,
+        transactionType: 'out',
+      }, { transaction: t });
+    }
 
     if (sale.customer_id && arReduction > 0) {
       await Customer.update(
@@ -446,7 +484,7 @@ exports.returnSale = async (req, res) => {
       due: newDue,
       payment_status: newDue <= 0 ? 'paid' : newPaid > 0 ? 'partial' : 'unpaid',
       status: remainingQty <= 0 ? 'returned' : 'completed',
-      notes: `${sale.notes ? `${sale.notes}\n` : ''}[${today()}] Return processed: ${returnReason}`,
+      notes: `${sale.notes ? `${sale.notes}\n` : ''}[${today()}] Return processed: ${returnReason} (${returnAction})`,
     }, { transaction: t });
 
     if (taxReduction > 0) {
@@ -461,12 +499,99 @@ exports.returnSale = async (req, res) => {
       });
     }
 
+    // Persist Return record and items
+    try {
+      const returnNo = `RET-${sale.invoice_no}-${Date.now().toString().slice(-6)}`;
+      const createdReturn = await Return.create({
+        return_no: returnNo,
+        sale_id: sale.id,
+        customer_id: sale.customer_id,
+        user_id: req.user.id,
+        subtotal: Math.max(0, roundMoney(returnTotal)),
+        total: Math.max(0, roundMoney(returnTotal)),
+        return_date: today(),
+        resolution: returnAction === 'store_credit' ? 'credit' : (returnAction === 'refund' ? 'refund' : 'apply'),
+        status: 'approved',
+        reason: returnReason,
+        notes: `Processed via API: ${returnAction}`,
+      }, { transaction: t });
+
+      for (const it of returnedItems) {
+        await ReturnItem.create({
+          return_id: createdReturn.id,
+          sale_item_id: it.sale_item_id,
+          product_id: it.product_id,
+          product_name: it.product_name,
+          qty: it.qty,
+          price: it.price,
+          discount: it.discount,
+          tax: it.tax,
+          total: it.total,
+        }, { transaction: t });
+      }
+
+      // If store credit requested, create a credit note
+      if (returnAction === 'store_credit') {
+        const creditAmount = Math.max(0, roundMoney(returnTotal));
+        const creditRef = `CR-${sale.invoice_no}-${Date.now().toString().slice(-6)}`;
+        await CreditNote.create({
+          customer_id: sale.customer_id,
+          reference: creditRef,
+          amount: creditAmount,
+          balance: creditAmount,
+          status: creditAmount > 0 ? 'open' : 'closed',
+          date: today(),
+          notes: `Credit from return ${createdReturn.return_no}`,
+          user_id: req.user.id,
+        }, { transaction: t });
+      }
+
+      // If apply to other invoices requested
+      if (returnAction === 'apply_to_invoice' && Array.isArray(req.body.apply_invoices) && req.body.apply_invoices.length) {
+        let remaining = Math.max(0, roundMoney(returnTotal));
+        for (const invId of req.body.apply_invoices) {
+          if (remaining <= 0) break;
+          const targetSale = await Sale.findByPk(invId, { transaction: t });
+          if (!targetSale) continue;
+          const invDue = roundMoney(toNumber(targetSale.due));
+          if (invDue <= 0) continue;
+          const applyAmt = Math.min(invDue, remaining);
+          targetSale.paid = roundMoney(toNumber(targetSale.paid) + applyAmt);
+          targetSale.due = Math.max(0, roundMoney(toNumber(targetSale.total) - toNumber(targetSale.paid)));
+          targetSale.payment_status = targetSale.due <= 0 ? 'paid' : targetSale.paid > 0 ? 'partial' : 'unpaid';
+          await targetSale.save({ transaction: t });
+          await Payment.create({
+            payable_type: 'sale', payable_id: targetSale.id, amount: applyAmt,
+            method: 'credit', bank_account_id: null, reference: `APPLY-RET-${sale.invoice_no}`, date: today(), user_id: req.user.id,
+          }, { transaction: t });
+          remaining = roundMoney(remaining - applyAmt);
+        }
+        if (remaining > 0) {
+          // leftover becomes a credit note
+          const creditRef2 = `CR-${sale.invoice_no}-${Date.now().toString().slice(-6)}`;
+          await CreditNote.create({
+            customer_id: sale.customer_id,
+            reference: creditRef2,
+            amount: remaining,
+            balance: remaining,
+            status: 'open',
+            date: today(),
+            notes: `Leftover credit from return ${returnNo}`,
+            user_id: req.user.id,
+          }, { transaction: t });
+        }
+      }
+    } catch (persistErr) {
+      // non-fatal: log and continue — returns still succeed
+      console.error('Failed to persist return record:', persistErr.message);
+    }
+
     await t.commit();
-    await logAction(req.user.id, 'return', 'Sale', sale.id, null, { returnTotal, returnReason, status: sale.status }, req);
+    await logAction(req.user.id, 'return', 'Sale', sale.id, null, { returnTotal, returnReason, returnAction, status: sale.status }, req);
     const result = await Sale.findByPk(sale.id, {
       include: [{ model: Customer, as: 'customer' }, { model: SaleItem, as: 'items', include: [{ model: Product, as: 'product' }] }],
     });
-    res.json({ message: 'Sale return processed', sale: result, return_total: roundMoney(returnTotal), return_reason: returnReason });
+    res.json({ message: 'Sale return processed', sale: result, return_total: roundMoney(returnTotal), return_reason: returnReason, return_action: returnAction, refund_amount: refundAmount });
   } catch (error) {
     await t.rollback();
     res.status(500).json({ message: 'Server error', error: error.message });

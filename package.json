@@ -7,7 +7,9 @@
     "dev": "concurrently \"npm run server\" \"npm run client\"",
     "server": "node server/server.js",
     "client": "cd client && npm run dev",
-    "seed": "node server/seeders/seed.js",
+    "seed": "node server/seeders/seed-clean.js",
+    "clean-db": "node server/seeders/clean.js",
+    "test": "node test_sales_return_refund.js",
     "build": "cd client && npm run build"
   },
   "dependencies": {

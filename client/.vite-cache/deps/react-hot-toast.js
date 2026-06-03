@@ -1,7 +1,7 @@
 "use client";
 import { r as __toESM } from "./chunk-BoAXSpZd.js";
 import { t as require_react } from "./react.js";
-//#region ../../hiilsan inventory ms/client/node_modules/goober/dist/goober.modern.js
+//#region node_modules/goober/dist/goober.modern.js
 var import_react = /* @__PURE__ */ __toESM(require_react(), 1), e = { data: "" }, t = (t) => {
 	if ("object" == typeof window) {
 		let e = (t ? t.querySelector("#_goober") : window._goober) || Object.assign(document.createElement("style"), {
@@ -75,7 +75,7 @@ function w$1(e, t) {
 	};
 }
 //#endregion
-//#region ../../hiilsan inventory ms/client/node_modules/react-hot-toast/dist/index.mjs
+//#region node_modules/react-hot-toast/dist/index.mjs
 var Z = (e) => typeof e == "function", h = (e, t) => Z(e) ? e(t) : e;
 var W = (() => {
 	let e = 0;

@@ -1,6 +1,6 @@
 import { r as __toESM } from "./chunk-BoAXSpZd.js";
-import { t as _typeof } from "./typeof-CFzZHuBc.js";
-//#region ../../hiilsan inventory ms/client/node_modules/fflate/esm/browser.js
+import { t as _typeof } from "./typeof-BUrs08F6.js";
+//#region node_modules/fflate/esm/browser.js
 var u8 = Uint8Array, u16 = Uint16Array, i32 = Int32Array;
 var fleb = new u8([
 	0,
@@ -516,12 +516,12 @@ try {
 	td.decode(et$1, { stream: true });
 } catch (e) {}
 //#endregion
-//#region ../../hiilsan inventory ms/client/node_modules/@babel/runtime/helpers/esm/arrayWithHoles.js
+//#region node_modules/@babel/runtime/helpers/esm/arrayWithHoles.js
 function _arrayWithHoles(r) {
 	if (Array.isArray(r)) return r;
 }
 //#endregion
-//#region ../../hiilsan inventory ms/client/node_modules/@babel/runtime/helpers/esm/iterableToArrayLimit.js
+//#region node_modules/@babel/runtime/helpers/esm/iterableToArrayLimit.js
 function _iterableToArrayLimit(r, l) {
 	var t = null == r ? null : "undefined" != typeof Symbol && r[Symbol.iterator] || r["@@iterator"];
 	if (null != t) {
@@ -544,14 +544,14 @@ function _iterableToArrayLimit(r, l) {
 	}
 }
 //#endregion
-//#region ../../hiilsan inventory ms/client/node_modules/@babel/runtime/helpers/esm/arrayLikeToArray.js
+//#region node_modules/@babel/runtime/helpers/esm/arrayLikeToArray.js
 function _arrayLikeToArray(r, a) {
 	(null == a || a > r.length) && (a = r.length);
 	for (var e = 0, n = Array(a); e < a; e++) n[e] = r[e];
 	return n;
 }
 //#endregion
-//#region ../../hiilsan inventory ms/client/node_modules/@babel/runtime/helpers/esm/unsupportedIterableToArray.js
+//#region node_modules/@babel/runtime/helpers/esm/unsupportedIterableToArray.js
 function _unsupportedIterableToArray(r, a) {
 	if (r) {
 		if ("string" == typeof r) return _arrayLikeToArray(r, a);
@@ -560,17 +560,17 @@ function _unsupportedIterableToArray(r, a) {
 	}
 }
 //#endregion
-//#region ../../hiilsan inventory ms/client/node_modules/@babel/runtime/helpers/esm/nonIterableRest.js
+//#region node_modules/@babel/runtime/helpers/esm/nonIterableRest.js
 function _nonIterableRest() {
 	throw new TypeError("Invalid attempt to destructure non-iterable instance.\nIn order to be iterable, non-array objects must have a [Symbol.iterator]() method.");
 }
 //#endregion
-//#region ../../hiilsan inventory ms/client/node_modules/@babel/runtime/helpers/esm/slicedToArray.js
+//#region node_modules/@babel/runtime/helpers/esm/slicedToArray.js
 function _slicedToArray(r, e) {
 	return _arrayWithHoles(r) || _iterableToArrayLimit(r, e) || _unsupportedIterableToArray(r, e) || _nonIterableRest();
 }
 //#endregion
-//#region ../../hiilsan inventory ms/client/node_modules/iobuffer/lib-esm/text.js
+//#region node_modules/iobuffer/lib-esm/text.js
 function decode(bytes, encoding = "utf8") {
 	return new TextDecoder(encoding).decode(bytes);
 }
@@ -579,7 +579,7 @@ function encode(str) {
 	return encoder.encode(str);
 }
 //#endregion
-//#region ../../hiilsan inventory ms/client/node_modules/iobuffer/lib-esm/IOBuffer.js
+//#region node_modules/iobuffer/lib-esm/IOBuffer.js
 var defaultByteLength = 1024 * 8;
 var hostBigEndian = (() => {
 	const array = new Uint8Array(4);
@@ -1173,7 +1173,7 @@ var IOBuffer = class IOBuffer {
 	}
 };
 //#endregion
-//#region ../../hiilsan inventory ms/client/node_modules/pako/dist/pako.esm.mjs
+//#region node_modules/pako/dist/pako.esm.mjs
 /*! pako 2.1.0 https://github.com/nodeca/pako @license (MIT AND Zlib) */
 var Z_FIXED$1 = 4;
 var Z_BINARY = 0;
@@ -4990,7 +4990,7 @@ var { Inflate, inflate, inflateRaw, ungzip } = inflate_1$1;
 var Inflate_1 = Inflate;
 var inflate_1 = inflate;
 //#endregion
-//#region ../../hiilsan inventory ms/client/node_modules/fast-png/lib-esm/helpers/crc.js
+//#region node_modules/fast-png/lib-esm/helpers/crc.js
 var crcTable = [];
 for (let n = 0; n < 256; n++) {
 	let c = n;
@@ -5013,7 +5013,7 @@ function checkCrc(buffer, crcLength, chunkName) {
 	if (actualCrc !== expectedCrc) throw new Error(`CRC mismatch for chunk ${chunkName}. Expected ${expectedCrc}, found ${actualCrc}`);
 }
 //#endregion
-//#region ../../hiilsan inventory ms/client/node_modules/fast-png/lib-esm/helpers/unfilter.js
+//#region node_modules/fast-png/lib-esm/helpers/unfilter.js
 function unfilterNone(currentLine, newLine, bytesPerLine) {
 	for (let i = 0; i < bytesPerLine; i++) newLine[i] = currentLine[i];
 }
@@ -5057,7 +5057,7 @@ function paethPredictor(a, b, c) {
 	else return c;
 }
 //#endregion
-//#region ../../hiilsan inventory ms/client/node_modules/fast-png/lib-esm/helpers/applyUnfilter.js
+//#region node_modules/fast-png/lib-esm/helpers/applyUnfilter.js
 /**
 * Apllies filter on scanline based on the filter type.
 * @param filterType - The filter type to apply.
@@ -5088,7 +5088,7 @@ function applyUnfilter(filterType, currentLine, newLine, prevLine, passLineBytes
 	}
 }
 //#endregion
-//#region ../../hiilsan inventory ms/client/node_modules/fast-png/lib-esm/helpers/decodeInterlaceAdam7.js
+//#region node_modules/fast-png/lib-esm/helpers/decodeInterlaceAdam7.js
 var uint16$1 = new Uint16Array([255]);
 var osIsLittleEndian$1 = new Uint8Array(uint16$1.buffer)[0] === 255;
 /**
@@ -5178,7 +5178,7 @@ function swap16$1(val) {
 	return (val & 255) << 8 | val >> 8 & 255;
 }
 //#endregion
-//#region ../../hiilsan inventory ms/client/node_modules/fast-png/lib-esm/helpers/decodeInterlaceNull.js
+//#region node_modules/fast-png/lib-esm/helpers/decodeInterlaceNull.js
 var uint16 = new Uint16Array([255]);
 var osIsLittleEndian = new Uint8Array(uint16.buffer)[0] === 255;
 var empty = new Uint8Array(0);
@@ -5225,7 +5225,7 @@ function swap16(val) {
 	return (val & 255) << 8 | val >> 8 & 255;
 }
 //#endregion
-//#region ../../hiilsan inventory ms/client/node_modules/fast-png/lib-esm/helpers/signature.js
+//#region node_modules/fast-png/lib-esm/helpers/signature.js
 var pngSignature = Uint8Array.of(137, 80, 78, 71, 13, 10, 26, 10);
 function checkSignature(buffer) {
 	if (!hasPngSignature(buffer.readBytes(pngSignature.length))) throw new Error("wrong PNG signature");
@@ -5236,7 +5236,7 @@ function hasPngSignature(array) {
 	return true;
 }
 //#endregion
-//#region ../../hiilsan inventory ms/client/node_modules/fast-png/lib-esm/helpers/text.js
+//#region node_modules/fast-png/lib-esm/helpers/text.js
 var textChunkName = "tEXt";
 var NULL = 0;
 var latin1Decoder = new TextDecoder("latin1");
@@ -5266,7 +5266,7 @@ function readLatin1(buffer, length) {
 	return latin1Decoder.decode(buffer.readBytes(length));
 }
 //#endregion
-//#region ../../hiilsan inventory ms/client/node_modules/fast-png/lib-esm/internalTypes.js
+//#region node_modules/fast-png/lib-esm/internalTypes.js
 var ColorType = {
 	UNKNOWN: -1,
 	GREYSCALE: 0,
@@ -5298,7 +5298,7 @@ var BlendOpType = {
 	OVER: 1
 };
 //#endregion
-//#region ../../hiilsan inventory ms/client/node_modules/fast-png/lib-esm/PngDecoder.js
+//#region node_modules/fast-png/lib-esm/PngDecoder.js
 var PngDecoder = class extends IOBuffer {
 	_checkCrc;
 	_inflator;
@@ -5692,7 +5692,7 @@ function checkBitDepth(value) {
 	return value;
 }
 //#endregion
-//#region ../../hiilsan inventory ms/client/node_modules/fast-png/lib-esm/types.js
+//#region node_modules/fast-png/lib-esm/types.js
 var ResolutionUnitSpecifier;
 (function(ResolutionUnitSpecifier) {
 	/**
@@ -5705,12 +5705,12 @@ var ResolutionUnitSpecifier;
 	ResolutionUnitSpecifier[ResolutionUnitSpecifier["METRE"] = 1] = "METRE";
 })(ResolutionUnitSpecifier || (ResolutionUnitSpecifier = {}));
 //#endregion
-//#region ../../hiilsan inventory ms/client/node_modules/fast-png/lib-esm/index.js
+//#region node_modules/fast-png/lib-esm/index.js
 function decodePng(data, options) {
 	return new PngDecoder(data, options).decode();
 }
 //#endregion
-//#region ../../hiilsan inventory ms/client/node_modules/jspdf/dist/jspdf.es.min.js
+//#region node_modules/jspdf/dist/jspdf.es.min.js
 /** @license
 *
 * jsPDF - PDF Document creation from JavaScript
@@ -19225,14 +19225,14 @@ function le() {
 	}, t.allowFsRead = void 0, t.loadImageFile = t.loadFile;
 }(E.API), function(e) {
 	function r() {
-		return (i.html2canvas ? Promise.resolve(i.html2canvas) : import("./html2canvas-cClET60v.js").then((m) => /* @__PURE__ */ __toESM(m.default))).catch(function(t) {
+		return (i.html2canvas ? Promise.resolve(i.html2canvas) : import("./html2canvas-Dq3jESQC.js").then((m) => /* @__PURE__ */ __toESM(m.default))).catch(function(t) {
 			return Promise.reject(/* @__PURE__ */ new Error("Could not load html2canvas: " + t));
 		}).then(function(t) {
 			return t.default ? t.default : t;
 		});
 	}
 	function n() {
-		return (i.DOMPurify ? Promise.resolve(i.DOMPurify) : import("./purify.es-BxAA6rRJ.js")).catch(function(t) {
+		return (i.DOMPurify ? Promise.resolve(i.DOMPurify) : import("./purify.es-CFIgrWjq.js")).catch(function(t) {
 			return Promise.reject(/* @__PURE__ */ new Error("Could not load dompurify: " + t));
 		}).then(function(t) {
 			return t.default ? t.default : t;
@@ -20360,7 +20360,7 @@ function le() {
 		ignoreAnimation: !0,
 		ignoreDimensions: !0
 	}, d = this;
-	return (i.canvg ? Promise.resolve(i.canvg) : import("./index.es-BqNNrLip.js")).catch(function(t) {
+	return (i.canvg ? Promise.resolve(i.canvg) : import("./index.es-CcU0yK5l.js")).catch(function(t) {
 		return Promise.reject(/* @__PURE__ */ new Error("Could not load canvg: " + t));
 	}).then(function(t) {
 		return t.default ? t.default : t;

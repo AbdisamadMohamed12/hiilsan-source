@@ -14,6 +14,10 @@ export default function SalesReturnForm() {
   const [returnItems, setReturnItems] = useState([]);
   const [processing, setProcessing] = useState(false);
   const [returnReason, setReturnReason] = useState('');
+  const [returnAction, setReturnAction] = useState('apply_to_invoice');
+  const [refundMethod, setRefundMethod] = useState('cash');
+  const [bankAccountId, setBankAccountId] = useState('');
+  const [bankAccounts, setBankAccounts] = useState([]);
 
   const findSale = async () => {
     if (!invoiceNo) return;
@@ -37,6 +41,24 @@ export default function SalesReturnForm() {
     }
   };
 
+  useEffect(() => {
+    const isSeedAccount = (account) => {
+      const seedNames = ['Main Business Account', 'Salary Account', 'Savings Account'];
+      return seedNames.includes(account.name);
+    };
+
+    const loadBankAccounts = async () => {
+      try {
+        const res = await api.get('/bank-accounts');
+        const accounts = res.data.data || res.data || [];
+        setBankAccounts(accounts.filter((account) => account.status === 'active' && !isSeedAccount(account)));
+      } catch (e) {
+        setBankAccounts([]);
+      }
+    };
+    loadBankAccounts();
+  }, []);
+
   const updateReturnQty = (id, value) => {
     setReturnItems(items => items.map(item => {
       if (item.id !== id) return item;
@@ -50,15 +72,16 @@ export default function SalesReturnForm() {
   const handleReturn = async () => {
     const itemsToReturn = returnItems.filter(item => item.returnQty > 0);
     if (!itemsToReturn.length) return toast.error('Please select at least one item to return');
+    if (returnAction === 'refund' && refundMethod === 'bank' && !bankAccountId) return toast.error('Please select a bank account for refund');
 
     setProcessing(true);
     try {
-      // The backend endpoint might expect specific return items, but usually it takes a full or partial return
-      // We'll send the items we're returning
       await api.post(`/sales/${sale.id}/return`, {
         items: itemsToReturn.map(i => ({ sale_item_id: i.id, product_id: i.product_id, qty: i.returnQty })),
-        refund_amount: refundTotal,
-        return_reason: returnReason
+        return_reason: returnReason,
+        return_action: returnAction,
+        refund_method: refundMethod,
+        bank_account_id: bankAccountId ? Number(bankAccountId) : null,
       });
       toast.success('Return processed successfully');
       navigate('/sales-return');
@@ -169,10 +192,60 @@ export default function SalesReturnForm() {
                   <p className="text-2xl font-black">{formatCurrency(refundTotal)}</p>
                 </div>
 
+                <div className="space-y-4">
+                  <div>
+                    <label className="text-xs font-semibold uppercase tracking-wider text-dark-500">Return action</label>
+                    <Select
+                      value={returnAction}
+                      onChange={(event) => setReturnAction(event.target.value)}
+                      options={[
+                        { value: 'apply_to_invoice', label: 'Apply to invoice balance' },
+                        { value: 'refund', label: 'Refund customer now' },
+                        { value: 'store_credit', label: 'Issue store credit for later use' },
+                      ]}
+                    />
+                  </div>
+
+                  {returnAction === 'refund' && (
+                    <div className="space-y-3">
+                      <div>
+                        <label className="text-xs font-semibold uppercase tracking-wider text-dark-500">Refund method</label>
+                        <Select
+                          value={refundMethod}
+                          onChange={(event) => setRefundMethod(event.target.value)}
+                          options={[
+                            { value: 'cash', label: 'Cash' },
+                            { value: 'bank', label: 'Bank transfer' },
+                          ]}
+                        />
+                      </div>
+
+                      <div>
+                        <label className="text-xs font-semibold uppercase tracking-wider text-dark-500">Bank account</label>
+                        <Select
+                          value={bankAccountId}
+                          onChange={(event) => setBankAccountId(event.target.value)}
+                          disabled={refundMethod !== 'bank'}
+                          options={[
+                            { value: '', label: refundMethod === 'bank' ? 'Select bank account' : 'Select bank transfer first' },
+                            ...bankAccounts.map((account) => ({
+                              value: String(account.id),
+                              label: `${account.bank_name || account.name} (${formatCurrency(account.balance)})`,
+                            })),
+                          ]}
+                        />
+                        {refundMethod !== 'bank' && (
+                          <p className="text-[10px] text-dark-400 mt-1">Choose Bank transfer above to select a refund bank account.</p>
+                        )}
+                      </div>
+                    </div>
+                  )}
+                </div>
+
                 <div className="flex items-start gap-3 p-3 rounded-xl bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-700/50">
                   <AlertCircle size={16} className="text-amber-600 mt-0.5" />
                   <p className="text-[10px] text-amber-700 dark:text-amber-400 leading-relaxed">
-                    Completing this return will restore the selected items to inventory and credit the customer's balance.
+                    Completing this return will restore the selected items to inventory and {returnAction === 'refund' ? 'issue a refund or credit based on your choice.' : 'credit the customer balance or adjust the invoice.'}
                   </p>
                 </div>
 

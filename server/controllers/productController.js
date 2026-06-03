@@ -1,10 +1,17 @@
+// product controller.js 
 const { Op } = require('sequelize');
 const { Product, Category, Brand, Supplier, Tax, Unit, StockMovement, sequelize } = require('../models');
 const { logAction } = require('../utils/audit');
 
-const toNumber = (value, fallback = 0) => {
-  const n = Number(value);
-  return Number.isFinite(n) ? n : fallback;
+const { parseNumber } = require('../utils/parseNumber');
+const toNumber = (value, fallback = 0) => parseNumber(value, fallback);
+
+const normalizeStatus = (value) => {
+  const raw = String(value ?? '').trim().toLowerCase();
+  if (!raw) return 'active';
+  if (['active', 'act', 'enabled', 'enable', 'true', '1', 'yes', 'y', 'normal'].includes(raw)) return 'active';
+  if (['inactive', 'inact', 'disabled', 'disable', 'false', '0', 'no', 'n'].includes(raw)) return 'inactive';
+  return 'active';
 };
 const normalizeKey = (value) => String(value || '').toLowerCase().replace(/[^a-z0-9]/g, '');
 const getValueByAliases = (row, aliases = []) => {
@@ -43,7 +50,7 @@ const sanitizeProductPayload = (input = {}) => {
   data.unit = String(data.unit || 'pcs').trim() || 'pcs';
   data.expiry_date = data.expiry_date ? String(data.expiry_date) : null;
   data.description = data.description ? String(data.description).trim() : '';
-  if (!data.status) data.status = 'active';
+  data.status = normalizeStatus(data.status);
 
   return data;
 };
@@ -282,7 +289,7 @@ exports.importBulk = async (req, res) => {
           unit: rawUnit,
           expiry_date: getValueByAliases(row, ['expiry_date', 'expiry date', 'expire_date', 'expire date']),
           description: getValueByAliases(row, ['description', 'notes']),
-          status: getValueByAliases(row, ['status']) || 'active',
+          status: getValueByAliases(row, ['status']),
         });
 
         const existingByName = await Product.findOne({ where: { name: data.name }, transaction: t });

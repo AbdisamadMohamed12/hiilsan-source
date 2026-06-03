@@ -27,15 +27,14 @@ async function recordFinancialImpact(data, options = {}) {
         { where: { id: accountId }, ...options }
       );
 
+        const updatedBankAccount = await BankAccount.findByPk(accountId, options);
       // Record bank transaction
       await BankTransaction.create({
         bank_account_id: accountId,
         user_id: user_id || null,
         type: transactionType === 'in' ? 'deposit' : 'withdrawal',
         amount: numAmount,
-        balance_after: transactionType === 'in'
-          ? parseFloat(bankAccount.balance || 0) + numAmount
-          : parseFloat(bankAccount.balance || 0) - numAmount,
+          balance_after: parseFloat(updatedBankAccount?.balance || 0),
         description,
         reference,
         date

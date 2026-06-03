@@ -1,4 +1,4 @@
-//#region ../../hiilsan inventory ms/client/node_modules/jspdf-autotable/dist/jspdf.plugin.autotable.mjs
+//#region node_modules/jspdf-autotable/dist/jspdf.plugin.autotable.mjs
 /**
 * Improved text function with halign and valign support
 * Inspiration from: http://stackoverflow.com/questions/28327510/align-text-right-using-jspdf/28433113#28433113

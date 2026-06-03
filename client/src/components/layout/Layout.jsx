@@ -13,6 +13,7 @@ const breadcrumbFor = (pathname) => {
   if (pathname.startsWith('/customers')) return ['Home', 'Customer', 'Customer List'];
   if (pathname.startsWith('/purchases')) return ['Home', 'Purchase', 'Purchase List'];
   if (pathname.startsWith('/finance/employee-payments')) return ['Home', 'Finance', 'Employee Payments'];
+  if (pathname.startsWith('/finance/other-payables')) return ['Home', 'Finance', 'Other Payables'];
   if (pathname.startsWith('/reports/sales')) return ['Home', 'Reports', 'Sales Report'];
   if (pathname.startsWith('/reports/purchases')) return ['Home', 'Reports', 'Purchase Report'];
   if (pathname.startsWith('/reports/low-stock')) return ['Home', 'Reports', 'Low Stock Report'];

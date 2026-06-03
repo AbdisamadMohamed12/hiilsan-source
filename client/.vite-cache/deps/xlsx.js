@@ -1,4 +1,4 @@
-//#region ../../hiilsan inventory ms/client/node_modules/xlsx/xlsx.mjs
+//#region node_modules/xlsx/xlsx.mjs
 /*! xlsx.js (C) 2013-present SheetJS -- http://sheetjs.com */
 var XLSX = {};
 XLSX.version = "0.18.5";

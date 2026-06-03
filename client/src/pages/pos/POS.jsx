@@ -3,6 +3,7 @@ import api from '../../services/api';
 import { formatCurrency } from '../../utils/helpers';
 import { AlertTriangle, ChevronDown, Package, Plus, Search, ShoppingCart, Trash2, UserPlus } from 'lucide-react';
 import toast from 'react-hot-toast';
+import SaleSuccessModal from '../../components/pos/SaleSuccessModal';
 
 const toNumber = (value, fallback = 0) => {
   const parsed = Number(value);
@@ -35,6 +36,7 @@ export default function POS() {
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState('');
   const [processing, setProcessing] = useState(false);
+  const [saleSuccess, setSaleSuccess] = useState(null);
   const [showAddCustomer, setShowAddCustomer] = useState(false);
   const [showAddProduct, setShowAddProduct] = useState(false);
   const [savingCustomer, setSavingCustomer] = useState(false);
@@ -162,7 +164,7 @@ export default function POS() {
     const bank_account_id = selectedSource.startsWith('bank_') ? selectedSource.split('_')[1] : null;
     const payment_method = bank_account_id ? 'bank' : 'cash';
 
-    try {
+      try {
       const payload = {
         customer_id: customerId,
         items: cart.map((item) => ({ product_id: item.product_id, qty: item.qty, price: item.price })),
@@ -173,8 +175,10 @@ export default function POS() {
         payment_method,
         bank_account_id,
       };
-      await api.post('/sales', payload);
+      const res = await api.post('/sales', payload);
       toast.success('Sale completed');
+      const created = res.data?.sale;
+      setSaleSuccess(created || null);
       setCart([]);
       setCustomerId('');
       setSelectedSource('cash');
@@ -186,6 +190,9 @@ export default function POS() {
       setProcessing(false);
     }
   };
+
+  const closeSuccess = () => setSaleSuccess(null);
+  const newSaleFromSuccess = () => { setSaleSuccess(null); clearCart(); setCustomerId(''); };
 
   const handleCreateCustomer = async (e) => {
     e.preventDefault();
@@ -517,6 +524,9 @@ export default function POS() {
             </div>
           </form>
         </div>
+      )}
+      {saleSuccess && (
+        <SaleSuccessModal sale={saleSuccess} onClose={closeSuccess} onNewSale={newSaleFromSuccess} />
       )}
     </div>
   );

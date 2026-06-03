@@ -177,6 +177,39 @@ const SaleItem = sequelize.define('SaleItem', {
   total: { type: DataTypes.DECIMAL(12, 2), allowNull: false },
 });
 
+// ============ RETURN ============
+const Return = sequelize.define('Return', {
+  id: { type: DataTypes.INTEGER, primaryKey: true, autoIncrement: true },
+  return_no: { type: DataTypes.STRING, unique: true },
+  sale_id: { type: DataTypes.INTEGER },
+  customer_id: { type: DataTypes.INTEGER },
+  user_id: { type: DataTypes.INTEGER },
+  warehouse_id: { type: DataTypes.INTEGER },
+  subtotal: { type: DataTypes.DECIMAL(12,2), defaultValue: 0 },
+  discount: { type: DataTypes.DECIMAL(12,2), defaultValue: 0 },
+  tax: { type: DataTypes.DECIMAL(12,2), defaultValue: 0 },
+  total: { type: DataTypes.DECIMAL(12,2), defaultValue: 0 },
+  return_date: { type: DataTypes.DATEONLY, defaultValue: DataTypes.NOW },
+  resolution: { type: DataTypes.ENUM('refund','credit','apply'), defaultValue: 'refund' },
+  status: { type: DataTypes.ENUM('draft','pending','approved','refunded','credited','applied','cancelled'), defaultValue: 'approved' },
+  reason: { type: DataTypes.STRING },
+  notes: { type: DataTypes.TEXT },
+});
+
+// ============ RETURN ITEM ============
+const ReturnItem = sequelize.define('ReturnItem', {
+  id: { type: DataTypes.INTEGER, primaryKey: true, autoIncrement: true },
+  return_id: { type: DataTypes.INTEGER, allowNull: false },
+  sale_item_id: { type: DataTypes.INTEGER },
+  product_id: { type: DataTypes.INTEGER, allowNull: false },
+  product_name: { type: DataTypes.STRING },
+  qty: { type: DataTypes.INTEGER, defaultValue: 0 },
+  price: { type: DataTypes.DECIMAL(12,2), defaultValue: 0 },
+  discount: { type: DataTypes.DECIMAL(12,2), defaultValue: 0 },
+  tax: { type: DataTypes.DECIMAL(12,2), defaultValue: 0 },
+  total: { type: DataTypes.DECIMAL(12,2), defaultValue: 0 },
+});
+
 // ============ PURCHASE ============
 const Purchase = sequelize.define('Purchase', {
   id: { type: DataTypes.INTEGER, primaryKey: true, autoIncrement: true },
@@ -465,6 +498,31 @@ const OtherIncome = sequelize.define('OtherIncome', {
   user_id: { type: DataTypes.INTEGER },
 });
 
+// ============ CREDIT NOTE ============
+const CreditNote = sequelize.define('CreditNote', {
+  id: { type: DataTypes.INTEGER, primaryKey: true, autoIncrement: true },
+  customer_id: { type: DataTypes.INTEGER, allowNull: false },
+  reference: { type: DataTypes.STRING, unique: true },
+  amount: { type: DataTypes.DECIMAL(12,2), allowNull: false },
+  balance: { type: DataTypes.DECIMAL(12,2), allowNull: false },
+  status: { type: DataTypes.ENUM('open','used','partially_used','closed'), defaultValue: 'open' },
+  date: { type: DataTypes.DATEONLY, defaultValue: DataTypes.NOW },
+  notes: { type: DataTypes.TEXT },
+  user_id: { type: DataTypes.INTEGER },
+});
+
+// ============ OTHER PAYABLE ============
+const OtherPayable = sequelize.define('OtherPayable', {
+  id: { type: DataTypes.INTEGER, primaryKey: true, autoIncrement: true },
+  description: { type: DataTypes.TEXT, allowNull: false },
+  amount: { type: DataTypes.DECIMAL(12, 2), allowNull: false },
+  category: { type: DataTypes.STRING, defaultValue: 'Notes Payable' },
+  date: { type: DataTypes.DATEONLY, defaultValue: DataTypes.NOW },
+  reference: { type: DataTypes.STRING },
+  notes: { type: DataTypes.TEXT },
+  user_id: { type: DataTypes.INTEGER },
+});
+
 // ============ NOTIFICATION ============
 const Notification = sequelize.define('Notification', {
   id: { type: DataTypes.INTEGER, primaryKey: true, autoIncrement: true },
@@ -474,6 +532,18 @@ const Notification = sequelize.define('Notification', {
   message: { type: DataTypes.TEXT },
   is_read: { type: DataTypes.BOOLEAN, defaultValue: false },
   data: { type: DataTypes.TEXT },
+});
+
+// ============ RECEIPT PRINT LOG ==========
+const ReceiptPrint = sequelize.define('ReceiptPrint', {
+  id: { type: DataTypes.INTEGER, primaryKey: true, autoIncrement: true },
+  sale_id: { type: DataTypes.INTEGER, allowNull: false },
+  user_id: { type: DataTypes.INTEGER },
+  copies: { type: DataTypes.INTEGER, defaultValue: 1 },
+  printer_size: { type: DataTypes.ENUM('58mm','80mm'), defaultValue: '58mm' },
+  is_original: { type: DataTypes.BOOLEAN, defaultValue: true },
+  notes: { type: DataTypes.TEXT },
+  printed_at: { type: DataTypes.DATE, defaultValue: DataTypes.NOW },
 });
 
 // ============ SETTINGS ============
@@ -575,6 +645,21 @@ JournalItem.belongsTo(Account, { foreignKey: 'account_id', as: 'account' });
 StockMovement.belongsTo(Product, { foreignKey: 'product_id', as: 'product' });
 StockMovement.belongsTo(User, { foreignKey: 'user_id', as: 'user' });
 
+// Return associations
+Return.belongsTo(Sale, { foreignKey: 'sale_id', as: 'sale' });
+Return.belongsTo(Customer, { foreignKey: 'customer_id', as: 'customer' });
+Return.belongsTo(User, { foreignKey: 'user_id', as: 'user' });
+Return.hasMany(ReturnItem, { foreignKey: 'return_id', as: 'items' });
+ReturnItem.belongsTo(Return, { foreignKey: 'return_id' });
+ReturnItem.belongsTo(Product, { foreignKey: 'product_id', as: 'product' });
+// Receipt associations
+ReceiptPrint.belongsTo(Sale, { foreignKey: 'sale_id', as: 'sale' });
+ReceiptPrint.belongsTo(User, { foreignKey: 'user_id', as: 'user' });
+
+// Credit note associations
+CreditNote.belongsTo(Customer, { foreignKey: 'customer_id', as: 'customer' });
+CreditNote.belongsTo(User, { foreignKey: 'user_id', as: 'user' });
+
 // Stock Count
 StockCount.hasMany(StockCountItem, { foreignKey: 'stock_count_id', as: 'items' });
 StockCountItem.belongsTo(StockCount, { foreignKey: 'stock_count_id' });
@@ -612,6 +697,7 @@ BankAccount.hasMany(Payment, { foreignKey: 'bank_account_id' });
 
 // Other Income
 OtherIncome.belongsTo(User, { foreignKey: 'user_id', as: 'user' });
+OtherPayable.belongsTo(User, { foreignKey: 'user_id', as: 'user' });
 
 module.exports = {
   sequelize,
@@ -652,6 +738,11 @@ module.exports = {
   AssetCategory,
   FixedAsset,
   OtherIncome,
+  OtherPayable,
+  Return,
+  ReturnItem,
+  CreditNote,
+  ReceiptPrint,
   Notification,
   Setting,
   AuditLog,

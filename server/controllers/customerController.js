@@ -4,10 +4,8 @@ const { logAction } = require('../utils/audit');
 const { recordFinancialImpact } = require('../utils/finance');
 
 const today = () => new Date().toISOString().split('T')[0];
-const toNumber = (value, fallback = 0) => {
-  const n = Number(value);
-  return Number.isFinite(n) ? n : fallback;
-};
+const { parseNumber } = require('../utils/parseNumber');
+const toNumber = (v, f = 0) => parseNumber(v, f);
 const normalizeKey = (value) => String(value || '').toLowerCase().replace(/[^a-z0-9]/g, '');
 const getValueByAliases = (row, aliases = []) => {
   if (!row || typeof row !== 'object') return '';

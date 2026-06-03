@@ -1,13 +1,12 @@
+//supplier controller
 const { Op } = require('sequelize');
 const { Supplier, Purchase, PurchaseItem, Payment, BankAccount, sequelize } = require('../models');
 const { logAction } = require('../utils/audit');
 const { recordFinancialImpact } = require('../utils/finance');
 
 const today = () => new Date().toISOString().split('T')[0];
-const toNumber = (value, fallback = 0) => {
-  const n = Number(value);
-  return Number.isFinite(n) ? n : fallback;
-};
+const { parseNumber } = require('../utils/parseNumber');
+const toNumber = (v, f = 0) => parseNumber(v, f);
 const normalizeKey = (value) => String(value || '').toLowerCase().replace(/[^a-z0-9]/g, '');
 const getValueByAliases = (row, aliases = []) => {
   if (!row || typeof row !== 'object') return '';
@@ -26,6 +25,8 @@ exports.getAll = async (req, res) => {
   try {
     const { page = 1, limit = 20, search, status } = req.query;
     const where = {};
+    // By default, only show active suppliers (archived suppliers are status='inactive').
+    if (!status) where.status = 'active';
     if (search) where[Op.or] = [{ name: { [Op.like]: `%${search}%` } }, { phone: { [Op.like]: `%${search}%` } }, { company: { [Op.like]: `%${search}%` } }];
     if (status) where.status = status;
     const { count, rows } = await Supplier.findAndCountAll({

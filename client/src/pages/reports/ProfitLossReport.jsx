@@ -73,7 +73,10 @@ export default function ProfitLossReport() {
   }, [period]);
 
   const computed = useMemo(() => {
-    const salesRevenue = Number(pl?.totalRevenue || 0);
+    const salesRevenueGross = Number(pl?.totalRevenueGross || 0);
+    const salesRevenueTax = Number(pl?.totalRevenueTax || 0);
+    const salesDiscount = Number(pl?.totalDiscount || 0);
+    const salesRevenue = Number(pl?.totalRevenue || 0); // Revenue used for profit calculation (gross - tax, discounts shown for info only)
     const otherIncome = Number(pl?.totalOtherIncome || 0);
     const totalRevenue = salesRevenue + otherIncome;
     const totalCOGS = Number(pl?.totalCOGS || 0);
@@ -111,6 +114,9 @@ export default function ProfitLossReport() {
     const netMargin = totalRevenue > 0 ? (netProfitAfterTax / totalRevenue) * 100 : 0;
 
     return {
+      salesRevenueGross,
+      salesRevenueTax,
+      salesDiscount,
       salesRevenue,
       otherIncome,
       totalRevenue,
@@ -132,7 +138,10 @@ export default function ProfitLossReport() {
     { header: 'Amount', key: 'amount' },
   ];
   const exportRows = [
-    { section: 'Revenue', item: 'Sales Revenue', amount: moneyExact(computed.salesRevenue) },
+    { section: 'Revenue', item: 'Sales (Gross)', amount: moneyExact(computed.salesRevenueGross) },
+    { section: 'Revenue', item: 'Sales Discounts', amount: moneyExact(computed.salesDiscount) },
+    { section: 'Revenue', item: 'Sales Tax', amount: moneyExact(computed.salesRevenueTax) },
+    { section: 'Revenue', item: 'Total Sales Revenue', amount: moneyExact(computed.salesRevenue) },
     { section: 'Revenue', item: 'Other Income', amount: moneyExact(computed.otherIncome) },
     { section: 'Revenue', item: 'Total Revenue', amount: moneyExact(computed.totalRevenue) },
     { section: 'COGS', item: 'Cost of Goods Sold', amount: moneyExact(computed.totalCOGS) },
@@ -212,7 +221,10 @@ export default function ProfitLossReport() {
             <div className="rounded-xl border border-[#ccd1d8] bg-white p-4">
               <p className="text-sm font-semibold uppercase tracking-wide text-[#111827]">Revenue</p>
               <div className="mt-3 space-y-2 text-[15px]">
-                <div className="flex items-center justify-between"><span>Sales Revenue</span><span className="font-mono">{moneyExact(computed.salesRevenue)}</span></div>
+                <div className="flex items-center justify-between"><span>Sales (Gross)</span><span className="font-mono">{moneyExact(computed.salesRevenueGross)}</span></div>
+                <div className="flex items-center justify-between"><span>Sales Discounts</span><span className="font-mono text-[#999]">({moneyExact(computed.salesDiscount)})</span></div>
+                <div className="flex items-center justify-between"><span>Sales Tax</span><span className="font-mono">{moneyExact(computed.salesRevenueTax)}</span></div>
+                <div className="mt-1 border-t border-[#e5e7eb] pt-2 flex items-center justify-between text-[18px] font-semibold"><span>Total Revenue</span><span className="font-mono">{moneyExact(computed.salesRevenue)}</span></div>
                 <div className="flex items-center justify-between"><span>Other Income</span><span className="font-mono">{moneyExact(computed.otherIncome)}</span></div>
                 <div className="mt-1 border-t border-[#e5e7eb] pt-2 flex items-center justify-between text-[18px] font-semibold"><span>Total Revenue</span><span className="font-mono">{moneyExact(computed.totalRevenue)}</span></div>
               </div>

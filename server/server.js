@@ -6,7 +6,6 @@ const rateLimit = require('express-rate-limit');
 const path = require('path');
 const { sequelize } = require('./models');
 const routes = require('./routes');
-
 const app = express();
 const PORT = process.env.PORT || 5000;
 
@@ -68,6 +67,15 @@ const runMigrations = async () => {
   await addColumnIfMissing('products', 'tax_id', 'INTEGER');
   await addColumnIfMissing('products', 'is_taxable', 'INTEGER', 1);
   await addColumnIfMissing('sales', 'tax_allocated', 'DECIMAL(12,2)', 0);
+
+  // Normalize legacy/invalid product statuses so UI filtering works.
+  try {
+    await sequelize.query(
+      "UPDATE products SET status = 'active' WHERE status IS NULL OR lower(status) NOT IN ('active','inactive')"
+    );
+  } catch (e) {
+    // Ignore if table doesn't exist yet.
+  }
   try {
     await sequelize.query(`
       CREATE TABLE IF NOT EXISTS Taxes (

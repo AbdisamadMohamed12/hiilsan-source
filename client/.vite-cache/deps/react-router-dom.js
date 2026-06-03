@@ -1,7 +1,7 @@
 import { r as __toESM, t as __commonJSMin } from "./chunk-BoAXSpZd.js";
 import { t as require_react } from "./react.js";
 import { t as require_react_dom } from "./react-dom.js";
-//#region ../../hiilsan inventory ms/client/node_modules/react-router/dist/development/chunk-QFMPRPBF.mjs
+//#region node_modules/react-router/dist/development/chunk-QFMPRPBF.mjs
 var import_react = /* @__PURE__ */ __toESM(require_react(), 1);
 /**
 * react-router v7.14.0
@@ -7753,7 +7753,7 @@ function encodeLocation(to) {
 }
 var ABSOLUTE_URL_REGEX3 = /^(?:[a-z][a-z0-9+.-]*:|\/\/)/i;
 //#endregion
-//#region ../../hiilsan inventory ms/client/node_modules/cookie/dist/index.js
+//#region node_modules/cookie/dist/index.js
 var require_dist = /* @__PURE__ */ __commonJSMin(((exports) => {
 	Object.defineProperty(exports, "__esModule", { value: true });
 	exports.parse = parseCookie;
@@ -7960,7 +7960,7 @@ var require_dist = /* @__PURE__ */ __commonJSMin(((exports) => {
 	}
 }));
 //#endregion
-//#region ../../hiilsan inventory ms/client/node_modules/set-cookie-parser/lib/set-cookie.js
+//#region node_modules/set-cookie-parser/lib/set-cookie.js
 var require_set_cookie = /* @__PURE__ */ __commonJSMin(((exports, module) => {
 	var defaultParseOptions = {
 		decodeValues: true,
@@ -8094,7 +8094,7 @@ var require_set_cookie = /* @__PURE__ */ __commonJSMin(((exports, module) => {
 	module.exports.splitCookiesString = splitCookiesString;
 }));
 //#endregion
-//#region ../../hiilsan inventory ms/client/node_modules/react-router/dist/development/chunk-2UH5WJXA.mjs
+//#region node_modules/react-router/dist/development/chunk-2UH5WJXA.mjs
 /**
 * react-router v7.14.0
 *
@@ -9849,7 +9849,7 @@ function getHydrationData({ state, routes, getRouteInfo, location, basename, isS
 	return hydrationData;
 }
 //#endregion
-//#region ../../hiilsan inventory ms/client/node_modules/react-router/dist/development/dom-export.mjs
+//#region node_modules/react-router/dist/development/dom-export.mjs
 /**
 * react-router v7.14.0
 *
@@ -9994,7 +9994,7 @@ function HydratedRouter(props) {
 }
 createContext();
 //#endregion
-//#region ../../hiilsan inventory ms/client/node_modules/react-router-dom/dist/index.mjs
+//#region node_modules/react-router-dom/dist/index.mjs
 /**
 * react-router-dom v7.14.0
 *

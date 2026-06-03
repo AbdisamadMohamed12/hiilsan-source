@@ -1,5 +1,5 @@
 const { Op } = require('sequelize');
-const { BankAccount, BankTransaction, CashTransaction, Account, JournalEntry, JournalItem, Customer, Supplier, Sale, SaleItem, Purchase, Expense, OtherIncome, Shareholder, Product, FixedAsset, User, sequelize } = require('../models');
+const { BankAccount, BankTransaction, CashTransaction, Account, JournalEntry, JournalItem, Customer, Supplier, Sale, SaleItem, Purchase, Expense, OtherIncome, OtherPayable, Shareholder, Product, FixedAsset, User, sequelize } = require('../models');
 const { logAction } = require('../utils/audit');
 
 const toNumber = (value, fallback = 0) => {
@@ -332,6 +332,8 @@ exports.getProfitLoss = async (req, res) => {
 
     const totalRevenueGross = await Sale.sum('total', { where: salesWhere }) || 0;
     const totalRevenueTax = await Sale.sum('tax', { where: salesWhere }) || 0;
+    const totalDiscount = await Sale.sum('discount', { where: salesWhere }) || 0;
+    // Revenue for profit calculation: gross minus tax (discounts shown for info only, not subtracted from profit)
     const totalRevenue = toNumber(totalRevenueGross) - toNumber(totalRevenueTax);
     
     const saleItems = await SaleItem.findAll({
@@ -350,7 +352,17 @@ exports.getProfitLoss = async (req, res) => {
       group: ['expense_category_id'],
     });
 
-    res.json({ totalRevenue, totalCOGS, grossProfit, totalExpenses, netProfit, expensesByCategory });
+    res.json({
+      totalRevenueGross: toNumber(totalRevenueGross),
+      totalRevenueTax: toNumber(totalRevenueTax),
+      totalDiscount: toNumber(totalDiscount),
+      totalRevenue: toNumber(totalRevenue),
+      totalCOGS,
+      grossProfit,
+      totalExpenses,
+      netProfit,
+      expensesByCategory,
+    });
   } catch (error) { res.status(500).json({ message: 'Server error', error: error.message }); }
 };
 
@@ -413,22 +425,41 @@ exports.getBalanceSheet = async (req, res) => {
 
     // ---------- Liabilities ----------
     const totalPayable = await Supplier.sum('balance', { where: { balance: { [Op.gt]: 0 } } }) || 0;
+    const otherPayableGroups = await OtherPayable.findAll({
+      attributes: ['category', [sequelize.fn('SUM', sequelize.col('amount')), 'total']],
+      group: ['category'],
+      order: [['category', 'ASC']],
+    });
+    const otherPayableRows = otherPayableGroups.map((row, idx) => ({
+      id: `other_payable_${idx}`,
+      code: String(2020 + idx * 10),
+      name: String(row.category || 'Other Payable'),
+      balance: toNumber(row.dataValues.total || 0),
+      status: 'active',
+    }));
+    const totalOtherPayables = otherPayableRows.reduce((sum, row) => sum + toNumber(row.balance), 0);
     const taxPayableAccount = await Account.findOne({ where: { code: '2010' } });
     const taxPayable = Math.max(0, toNumber(taxPayableAccount?.balance));
 
     const liabilities = [
       { id: 'ap_total', code: '2000', name: 'Accounts Payable', balance: toNumber(totalPayable), status: 'active' },
+      ...otherPayableRows,
       { id: 'tax_payable', code: '2010', name: 'Tax Payable', balance: taxPayable, status: 'active' },
     ];
     const totalLiabilities = liabilities.reduce((s, a) => s + toNumber(a.balance), 0);
 
     // ---------- Equity ----------
     const shareholderRows = await Shareholder.findAll({
-      attributes: ['total_invested', 'total_withdrawn'],
+      attributes: ['id', 'name', 'total_invested', 'total_withdrawn'],
     });
-    const ownerCapital = shareholderRows.reduce((sum, sh) => {
-      return sum + toNumber(sh.total_invested) - toNumber(sh.total_withdrawn);
-    }, 0);
+    const shareholderCapitalRows = shareholderRows.map((sh, idx) => ({
+      id: `shareholder_${sh.id}`,
+      code: String(3110 + idx * 10),
+      name: `${String(sh.name || 'Shareholder').trim()} Investment`,
+      balance: toNumber(sh.total_invested) - toNumber(sh.total_withdrawn),
+      status: 'active',
+    }));
+    const ownerCapital = shareholderCapitalRows.reduce((sum, row) => sum + toNumber(row.balance), 0);
 
     const totalRevenueGross = await Sale.sum('total', { where: salesWhere }) || 0;
     const totalRevenueTax = await Sale.sum('tax', { where: salesWhere }) || 0;
@@ -450,9 +481,9 @@ exports.getBalanceSheet = async (req, res) => {
     const retainedEarnings = equityRequired - toNumber(ownerCapital) - toNumber(retainedFromOperations);
 
     const equity = [
-      { id: 'owner_capital', code: '3000', name: 'Owner Capital', balance: toNumber(ownerCapital), status: 'active' },
+      ...shareholderCapitalRows,
       { id: 'retained_earnings', code: '3010', name: 'Retained Earnings', balance: toNumber(retainedEarnings), status: 'active' },
-      { id: 'period_result', code: '3020', name: 'Current Period Result', balance: toNumber(retainedFromOperations), status: 'active' },
+      { id: 'net_income', code: '3020', name: 'Net Income', balance: toNumber(retainedFromOperations), status: 'active' },
     ];
     const totalEquity = equity.reduce((s, a) => s + toNumber(a.balance), 0);
 

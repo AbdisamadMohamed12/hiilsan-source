@@ -5,6 +5,7 @@ const auth = require('../controllers/authController');
 const product = require('../controllers/productController');
 const catalog = require('../controllers/catalogController');
 const sale = require('../controllers/saleController');
+const returns = require('../controllers/returnController');
 const purchase = require('../controllers/purchaseController');
 const customer = require('../controllers/customerController');
 const supplier = require('../controllers/supplierController');
@@ -17,6 +18,7 @@ const shareholder = require('../controllers/shareholderController');
 const asset = require('../controllers/assetController');
 const employee = require('../controllers/employeeController');
 const tax = require('../controllers/taxController');
+const receipt = require('../controllers/receiptController');
 
 const setup = require('../routes/setup');
 
@@ -103,6 +105,14 @@ router.put('/sales/:id', authenticate, sale.update);
 router.delete('/sales/:id', authenticate, sale.remove);
 router.post('/sales/:id/return', authenticate, sale.returnSale);
 router.post('/sales/:id/payment', authenticate, sale.addPayment);
+// Receipts
+router.get('/receipts/:id/preview', authenticate, receipt.preview);
+router.post('/receipts/print', authenticate, receipt.print);
+router.get('/receipts/history/:id', authenticate, receipt.history);
+// Returns
+router.get('/returns', authenticate, returns.getAll);
+router.get('/returns/:id', authenticate, returns.getOne);
+router.get('/sales/:id/returns', authenticate, returns.getHistoryForSale);
 
 // ============ PURCHASES ============
 router.get('/purchases', authenticate, purchase.getAll);
@@ -182,6 +192,12 @@ router.get('/other-income', authenticate, asset.getOtherIncome);
 router.post('/other-income', authenticate, asset.createOtherIncome);
 router.put('/other-income/:id', authenticate, asset.updateOtherIncome);
 router.delete('/other-income/:id', authenticate, asset.deleteOtherIncome);
+
+// ============ OTHER PAYABLES ============
+router.get('/other-payables', authenticate, checkPermission('finance', 'view'), asset.getOtherPayables);
+router.post('/other-payables', authenticate, checkPermission('finance', 'create'), asset.createOtherPayable);
+router.put('/other-payables/:id', authenticate, checkPermission('finance', 'edit'), asset.updateOtherPayable);
+router.delete('/other-payables/:id', authenticate, checkPermission('finance', 'delete'), asset.deleteOtherPayable);
 
 // ============ FINANCE ============
 router.get('/bank-accounts', authenticate, checkPermission('finance', 'view'), finance.getBankAccounts);

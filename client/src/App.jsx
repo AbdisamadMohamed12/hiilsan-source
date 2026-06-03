@@ -3,7 +3,6 @@ import { Toaster } from 'react-hot-toast';
 import { useAuthStore } from './stores';
 import { getFirstAllowedPath, hasPermission } from './utils/permissions';
 import Layout from './components/layout/Layout';
-import SetupWizard from './pages/onboarding/SetupWizard';
 import Login from './pages/Login';
 
 // Dashboard
@@ -18,6 +17,7 @@ import Permissions from './pages/users/Permissions';
 import Sales from './pages/sales/Sales';
 import CreateInvoice from './pages/sales/CreateInvoice';
 import SalesReturnForm from './pages/sales/SalesReturnForm';
+import Returns from './pages/sales/Returns';
 
 // Customer Module
 import Customers from './pages/customers/Customers';
@@ -53,6 +53,7 @@ import BankAccounts from './pages/finance/BankAccounts';
 import BankTransfer from './pages/finance/BankTransfer';
 import BankDeposit from './pages/finance/BankDeposit';
 import OtherIncome from './pages/finance/OtherIncome';
+import OtherPayables from './pages/finance/OtherPayables';
 import TaxPayments from './pages/finance/TaxPayments';
 import Expenses from './pages/expenses/Expenses';
 import FixedAssets from './pages/finance/FixedAssets';
@@ -83,8 +84,8 @@ const SetupGuard = ({ children }) => {
   const isAuthenticated = useAuthStore((s) => s.isAuthenticated);
   if (!isAuthenticated) return <Navigate to="/login" replace />;
 
-  const onboardingCompleted = localStorage.getItem('onboarding_completed') === 'true';
-  return onboardingCompleted ? children : <Navigate to="/setup" replace />;
+  // Skip setup page - navigate directly to dashboard
+  return children;
 };
 
 const ModuleRoute = ({ module, action = 'view', children }) => {
@@ -112,7 +113,7 @@ function App() {
       }} />
       <Routes>
         <Route path="/login" element={<Login />} />
-        <Route path="/setup" element={<ProtectedRoute><SetupWizard /></ProtectedRoute>} />
+        <Route path="/setup" element={<Navigate to="/" replace />} />
         <Route path="/" element={<ProtectedRoute><SetupGuard><Layout /></SetupGuard></ProtectedRoute>}>
           {/* Dashboard */}
           <Route index element={<ModuleRoute module="dashboard"><Dashboard /></ModuleRoute>} />
@@ -131,7 +132,7 @@ function App() {
           <Route path="customer-payments" element={<ModuleRoute module="customers"><Customers /></ModuleRoute>} />
           <Route path="customer-payments/new" element={<ModuleRoute module="customers" action="create"><AddCustomerPayment /></ModuleRoute>} />
           <Route path="receipts" element={<ModuleRoute module="sales"><Sales /></ModuleRoute>} />
-          <Route path="sales-return" element={<ModuleRoute module="sales"><Sales /></ModuleRoute>} />
+          <Route path="sales-return" element={<ModuleRoute module="sales"><Returns /></ModuleRoute>} />
           <Route path="sales-return/new" element={<ModuleRoute module="sales" action="create"><SalesReturnForm /></ModuleRoute>} />
 
           {/* Vendor Module */}
@@ -170,6 +171,7 @@ function App() {
           <Route path="finance/bank-transfer" element={<ModuleRoute module="finance"><BankTransfer /></ModuleRoute>} />
           <Route path="finance/tax-payments" element={<ModuleRoute module="finance"><TaxPayments /></ModuleRoute>} />
           <Route path="finance/other-income" element={<ModuleRoute module="finance"><OtherIncome /></ModuleRoute>} />
+          <Route path="finance/other-payables" element={<ModuleRoute module="finance"><OtherPayables /></ModuleRoute>} />
           <Route path="expenses" element={<ModuleRoute module="expenses"><Expenses /></ModuleRoute>} />
           <Route path="finance/assets" element={<ModuleRoute module="finance"><FixedAssets /></ModuleRoute>} />
           <Route path="finance/accounts" element={<ModuleRoute module="finance"><ChartOfAccounts /></ModuleRoute>} />

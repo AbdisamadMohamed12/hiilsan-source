@@ -115,6 +115,7 @@ const groups = [
       { label: 'Bank Transfers', path: '/finance/bank-transfer', icon: ArrowLeftRight },
       { label: 'Tax Payments', path: '/finance/tax-payments', icon: Receipt },
       { label: 'Other Income', path: '/finance/other-income', icon: CircleDollarSign },
+      { label: 'Other Payables', path: '/finance/other-payables', icon: CreditCard },
       { label: 'Expenses', path: '/expenses', icon: Receipt },
       { label: 'Employee Payments', path: '/finance/employee-payments', icon: Users },
       { label: 'Fixed Assets', path: '/finance/assets', icon: Building },
